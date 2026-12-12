@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mapa da rotina</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Jost:wght@300;400&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fbf6f3;--card:#ffffff;--btn:#b9787a;--btn2:#a2646a;--ac:#c49a8a;--ink:#3d3230;--mut:#8b7a75;--chip:#fdfaf8;--line:#efe2dc;--soft:#f6e9e4}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;color:var(--ink);font:300 16px/1.6 Jost,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+html{background:var(--bg)}
+body{overflow-x:clip;background:radial-gradient(120% 60% at 0% 0%,#f7e6e2 0%,rgba(247,230,226,0) 60%),radial-gradient(90% 50% at 100% 10%,#f3ebe2 0%,rgba(243,235,226,0) 60%),var(--bg);min-height:100vh}
+h1,h2{font-family:'Cormorant Garamond',Georgia,serif;font-weight:500;line-height:1.08;margin:0;color:var(--ink);letter-spacing:-.005em}
+.wrap{max-width:1000px;margin:0 auto;padding:30px 18px 190px;display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
+@media(min-width:860px){.wrap{grid-template-columns:240px minmax(0,1fr);gap:44px;padding-top:56px}}
+aside h1{font-size:34px;font-style:italic}
+aside p{color:var(--mut);font-size:14px;margin:8px 0 0}
+aside ol{list-style:none;padding:0;margin:24px 0 0;display:none}
+@media(min-width:860px){aside ol{display:block}}
+aside li{font-size:14px;color:var(--mut);padding:7px 0 7px 14px;border-left:2px solid var(--line)}
+aside li.on{color:var(--btn2);font-weight:400;border-left-color:var(--btn)}
+main{background:var(--card);border-radius:28px;padding:26px 22px 30px;box-shadow:0 10px 40px rgba(155,100,95,.08),0 1px 0 rgba(155,100,95,.04);border:1px solid #f4e9e4}
+@media(min-width:860px){main{padding:40px 44px 44px}}
+.tag{display:inline-block;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--btn2);font-weight:400;margin:0 0 18px;background:var(--soft);border-radius:999px;padding:6px 14px}
+.bar{height:4px;background:var(--soft);border-radius:4px;margin-bottom:26px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#e3b7b2,var(--btn));border-radius:4px;transition:width .4s ease}
+.num{font-size:12px;letter-spacing:.16em;color:var(--ac);margin:0 0 6px}
+main h2{font-size:32px}
+@media(min-width:860px){main h2{font-size:38px}}
+.sub{color:var(--mut);margin:10px 0 0;font-size:15px}
+.q{margin-top:30px}
+.q>label,.q .lb{display:flex;gap:8px;align-items:center;font-weight:400;font-size:15.5px;color:var(--ink)}
+.q .hint{color:var(--mut);font-size:13.5px;margin:2px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}
+.chip{font:inherit;font-weight:300;font-size:15px;color:var(--ink);background:var(--chip);border:1px solid var(--line);border-radius:18px;padding:11px 16px;min-height:44px;cursor:pointer;text-align:left;-webkit-tap-highlight-color:transparent;transition:background .2s,border-color .2s,color .2s,box-shadow .2s}
+.chip:hover{border-color:#e4c9c2}
+.chip[aria-pressed=true],.chip[aria-checked=true]{background:var(--btn);border-color:var(--btn);color:#fff;box-shadow:0 4px 14px rgba(185,120,122,.28)}
+.chip:focus-visible,.go:focus-visible,.back:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #e3b7b2;outline-offset:2px}
+input,textarea{display:block;width:100%;margin-top:10px;font:inherit;font-weight:300;font-size:16px;color:var(--ink);background:var(--chip);border:1px solid var(--line);border-radius:16px;padding:13px 16px;transition:border-color .2s}
+input,textarea{border:2px solid #dcc3ba}
+input:focus,textarea:focus{border-color:#c98a8b;outline:none}
+textarea{min-height:110px;resize:vertical}
+.ico{width:18px;height:18px;color:var(--ac);flex:none}
+.foot{position:fixed;left:0;right:0;bottom:0;background:rgba(251,246,243,.92);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:12px 20px calc(70px + env(safe-area-inset-bottom));z-index:5}
+.foot div{max-width:1000px;margin:0 auto;display:flex;justify-content:space-between;align-items:center}
+.back{font:inherit;color:var(--mut);background:none;border:0;padding:10px 6px;min-height:44px;cursor:pointer;display:flex;gap:8px;align-items:center}
+.go{font:inherit;font-weight:400;letter-spacing:.02em;color:#fff;background:linear-gradient(135deg,#c98a8b,var(--btn2));border:0;border-radius:999px;padding:13px 26px;min-height:48px;cursor:pointer;display:inline-flex;gap:10px;align-items:center;box-shadow:0 6px 18px rgba(162,100,106,.28)}
+.go .ico,.go svg{color:#fff}
+.go[disabled]{opacity:.6}
+.erro{position:fixed;top:0;left:0;right:0;z-index:10;background:#9b2c2c;color:#fff;padding:14px 20px calc(14px);font-size:15px;display:none;box-shadow:0 2px 10px rgba(0,0,0,.15)}
+.erro.on{display:block}
+.erro b{display:block;margin-bottom:2px}
+.erro button{float:right;background:none;border:0;color:#fff;font:inherit;font-size:22px;line-height:1;cursor:pointer;padding:0 0 0 12px}
+.toggle{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;margin-top:28px;font:inherit;font-weight:400;font-size:15px;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:18px;padding:14px 16px;cursor:pointer;text-align:left}
+.toggle span:last-child{color:var(--btn2)}
+.sec{margin-top:34px;padding-top:4px}
+.sec h3{font-family:'Cormorant Garamond',Georgia,serif;font-weight:500;font-size:24px;margin:0}
+.ord{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;margin-right:8px;border-radius:999px;background:#fff;color:var(--btn2);font-size:12px;font-weight:400}
+.perda{margin-top:30px;background:var(--soft);border-radius:20px;padding:16px 18px}
+.perda p{margin:0;font-size:15.5px}
+.perda b{font-weight:400;color:var(--btn2)}
+.perda .hint{margin-top:6px}
+.perda .linha{display:flex;flex-direction:column;margin:0 0 8px}
+.perda .linha b{font-size:20px}
+.perda.aviso p,.perda.aviso b{color:#1f1a18}
+.perda.aviso b.verm{color:#c0392b}
+.subq{margin:6px 0 0 4px;padding:2px 0 4px 16px;border-left:2px solid var(--soft)}
+.subq .q{margin-top:22px}
+.ok{padding-top:10px}
+.ok h2{font-size:40px;font-style:italic}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="erro" id="erro" role="alert"><button type="button" id="fecha" aria-label="Fechar">×</button><b>Não foi enviado</b><span id="erromsg"></span></div>
+<div class="wrap">
+  <aside>
+    <h1>Mapa da rotina</h1>
+    <p>Para pequenos negócios: beleza, oficina, advocacia, saúde, loja e vendas.</p>
+    <ol id="nav"></ol>
+  </aside>
+  <main>
+    <p class="tag" id="tag">Mapa da rotina</p>
+    <div class="bar" id="bar" hidden><i id="barfill"></i></div>
+    <div id="tela"></div>
+  </main>
+</div>
+<div class="foot" id="foot" hidden><div>
+  <button type="button" class="back" id="voltar"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Voltar</button>
+  <button type="button" class="go" id="seguir">Continuar</button>
+</div></div>
+<script>
+{
+// ===== Configuração por ramo =====
+const FOTO_AVISO = 'As fotos e os vídeos são feitos por você ou pela sua equipe. Pedir e guardar a autorização de uso de imagem dos seus clientes é responsabilidade do seu negócio. Pode marcar mais de uma.';
+const POST_BASE = ['Calendário do mês, com o que postar','Carrossel pronto, com arte e legenda','Legenda pronta','Roteiro de Reels e Stories','Resposta de direct e comentário','Criação de ganchos para vídeos e posts'];
+const GOOGLE_O = ['Criar ou arrumar o perfil da empresa no Google','Aparecer no Google Maps','Fotos, horário e serviços no Google','Pedir avaliação no Google para quem já é cliente','Responder as avaliações do Google'];
+const EQUIPE = t => ({id:'ge_equipe', t, tipo:'uma', o:['Só eu','2 pessoas','3 ou 4','5 ou mais']});
+const CAIXA = extra => ({id:'ge_caixa', t:'Como fecha o caixa do dia', tipo:'uma', o:['De cabeça, no fim do dia','No caderno','Na planilha', extra]});
+const OUTRO = {id:'ge_ver_outro', t:'Outro (opcional)', tipo:'texto'};
+const VER = 'O que você quer ver sem ter que perguntar a ninguém';
+
+// Cálculos por área do Direito (fontes nas notas da tarefa)
+const CALC_ADV = {"Cível": ["Correção monetária e juros de mora", "Cumprimento de sentença (débito atualizado)", "Danos materiais e lucros cessantes", "Pensão por morte ou invalidez (indenização)", "Custas, taxa judiciária e honorários", "Revisão de contrato bancário e financiamento"], "Trabalhista": ["Cálculo inicial (valor da causa)", "Cálculo de liquidação", "Verbas rescisórias", "Horas extras e reflexos", "FGTS e multa de 40%", "Correção e juros (IPCA-E e Selic)", "INSS e imposto de renda sobre a condenação"], "Previdenciário (INSS)": ["Tempo de contribuição", "Valor do benefício (RMI)", "Revisão de benefício", "Atrasados e valor da causa", "Contribuições em atraso ou complementação", "Planejamento de aposentadoria", "Requisitos do BPC/LOAS"], "Família e sucessões": ["Pensão alimentícia (valor e percentual)", "Pensão atrasada (execução de alimentos)", "Partilha de bens", "Inventário e imposto (ITCMD)", "Correção monetária e juros de mora"], "Criminal": ["Dosimetria da pena", "Progressão de regime", "Livramento condicional", "Remição de pena", "Prescrição", "Detração", "Unificação de penas"], "Tributário": ["Restituição e compensação", "Atualização pela Selic", "Revisão de débito fiscal e parcelamento", "Planejamento tributário", "Reforma tributária (IBS e CBS)"], "Empresarial": ["Apuração de haveres do sócio", "Multas e valores de contrato", "Recuperação judicial e lista de credores", "Correção monetária e juros de mora"], "Consumidor": ["Devolução em dobro (repetição de indébito)", "Danos materiais", "Correção monetária e juros de mora", "Revisão de juros e tarifas"], "Imobiliário": ["Reajuste de aluguel", "Atualização de contrato e distrato", "ITBI e custas de cartório", "Débito de condomínio", "Correção monetária e juros de mora"], "Bancário": ["Revisão dos juros (taxa média do Banco Central)", "Recálculo das parcelas (Price ou SAC)", "Capitalização de juros", "Tarifas e seguros indevidos", "Devolução do que foi pago a mais", "Saldo devedor"], "Trânsito": ["Pontos na CNH e prazo de suspensão", "Prazos de defesa e recurso", "Multas com juros", "Indenização de acidente (danos e lucros cessantes)"], "Outra área": ["Correção monetária e juros de mora", "Contagem de prazo", "Custas e honorários"]};
+const FERR_ADV = {"Trabalhista": ["PJe-Calc"], "Previdenciário (INSS)": ["CNIS e simulação do Meu INSS", "Manual de Cálculos da Justiça Federal"], "Criminal": ["Calculadora de execução penal (ex.: SEEU, calcpena)", "Calculadora de dosimetria"], "Tributário": ["Programas da Receita (Sicalc, PER/DCOMP)"], "Bancário": ["Taxa média de juros do Banco Central"], "Cível": ["Taxa média de juros do Banco Central"], "Consumidor": ["Taxa média de juros do Banco Central"]};
+const FERR_COMUM = ['Planilha própria no Excel','Tabela prática e planilhas do tribunal (ex.: TJSP)','Calculadora do Cidadão (Banco Central)','Site ou programa de cálculo (ex.: Debit, Cálculo Jurídico, Dr. Calc)','Sistema jurídico','Contador ou perito'];
+function calcAdv(areas){
+  const uniq = l => l.filter((x, i) => x && l.indexOf(x) === i);
+  const a = uniq(areas).filter(x => CALC_ADV[x]);
+  if (!a.length) return [];
+  const calc = uniq([].concat(...a.map(x => CALC_ADV[x])));
+  const ferr = uniq([].concat(...a.map(x => FERR_ADV[x] || []), FERR_COMUM));
+  return [
+    {id:'adv_calc', t:'Quais cálculos o escritório faz', tipo:'varias', sub:'Aparecem os cálculos das áreas que você marcou na etapa 1. Pode marcar mais de uma.', o:calc.concat(['Não faço cálculo','Outro'])},
+    {id:'adv_calc_ferr', t:'Com que planilha ou ferramenta faz esses cálculos', tipo:'varias', sub:'Se não faz cálculo, pode pular. Pode marcar mais de uma.', o:ferr.concat(['Outro'])},
+    {id:'adv_calc_peca', t:'Depois do cálculo, como os valores vão para a petição', tipo:'uma', o:['Copio os valores à mão','O sistema já monta a petição','Outra pessoa faz','Não faço cálculo']}
+  ];
+}
+
+const ADV_AREA = {
+  'Previdenciário (INSS)':[{id:'ap_adm', t:'Faz pedido no INSS (administrativo) ou mais ação na Justiça?', tipo:'uma', o:['Os dois','Mais no INSS','Mais na Justiça']}],
+  'Trabalhista':[{id:'at_lado', t:'Atende mais o empregado ou a empresa?', tipo:'uma', o:['Empregado','Empresa','Os dois']}],
+  'Família e sucessões':[{id:'af_acordo', t:'Faz acordo e inventário em cartório (extrajudicial)?', tipo:'uma', o:['Sim, bastante','Às vezes','Não']}],
+  'Criminal':[{id:'ac_preso', t:'Atende cliente preso (visita em presídio e audiência de custódia)?', tipo:'uma', o:['Sim, sempre','Às vezes','Não']}],
+  'Bancário':[{id:'ab_cliente', t:'Atende mais pessoa física ou empresa?', tipo:'uma', o:['Pessoa física','Empresa','Os dois']}],
+  'Consumidor':[{id:'ac_volume', t:'Os casos são parecidos entre si (dá para usar modelo)?', tipo:'uma', o:['Quase todos','Metade','Cada caso é um']}],
+  'Tributário':[{id:'at_regime', t:'Os clientes são empresas de qual regime', tipo:'varias', o:['Simples Nacional','Lucro Presumido','Lucro Real','Pessoa física']}],
+  'Empresarial':[{id:'ae_mensal', t:'Tem clientes com assessoria mensal (honorário fixo)?', tipo:'uma', o:['Sim, vários','Poucos','Não']}],
+  'Imobiliário':[{id:'ai_quem', t:'Atende mais quem compra, vende, aluga ou o condomínio?', tipo:'uma', o:['Quem compra ou vende','Locação','Condomínio','Misturado']}]
+};
+
+const RAMOS = {
+  estetica: {
+    topT:'Quais são os 3 serviços que mais saem', tabelaT:'Tem tabela de preços pronta?', tabelaO:['Sim, atualizada','Tem, mas desatualizada','Não tenho'], epocas:['Fim de ano','Formaturas e casamentos','Dia das Mães','Verão','Carnaval','Não muda muito'],
+    nome:'Estética e beleza',
+    subT:'Qual é o seu tipo de negócio',
+    subs:['Cílios e sobrancelha','Salão feminino','Salão masculino ou barbearia','Clínica de estética'],
+    negocioT:'Nome do seu espaço (salão, estúdio, barbearia ou clínica)',
+    ofereceT:'O que você oferece',
+    oferece:{
+      'Cílios e sobrancelha':['Extensão de cílios fio a fio','Volume russo ou brasileiro','Lash lifting','Design de sobrancelha','Henna ou brow lamination','Micropigmentação','Curso ou mentoria'],
+      'Salão feminino':['Corte e escova','Coloração e mechas','Progressiva e tratamentos','Penteado e maquiagem','Unhas','Sobrancelha','Depilação','Venda de produtos'],
+      'Salão masculino ou barbearia':['Corte','Barba','Sobrancelha','Pigmentação','Luzes e química','Plano de assinatura (clube)','Venda de produtos','Bebidas e bar'],
+      'Clínica de estética':['Estética facial','Estética corporal','Depilação a laser','Harmonização e injetáveis','Drenagem e massagem','Tratamento capilar','Outro']
+    },
+    agendaT:'Agenda, cliente e caixa',
+    agenda:['Confirmação do horário pelo WhatsApp','Aviso para mim de cada horário marcado','Cliente marcar sozinho pelo celular','Sinal no Pix para garantir o horário','Encaixe e lista de espera','Lembrete para o cliente voltar','Mensagem depois do atendimento','Mensagem de aniversário','Saber quem sumiu e chamar de volta','Caixa e comissão do dia','Controle de produto e material'],
+    agendaSub:{
+      'Cílios e sobrancelha':['Lembrete da manutenção (15 a 21 dias)','Ficha com o mapping, a curvatura e a espessura de cada cliente','Termo de alergia e cuidados assinado no celular','Agenda de alunas e turmas do curso'],
+      'Salão feminino':['Ficha com a fórmula da coloração de cada cliente','Lembrete de retoque de raiz e de tratamento','Agenda por profissional, com o tempo de cada serviço','Repasse do salão parceiro (cadeira alugada)','Venda de produto para usar em casa'],
+      'Salão masculino ou barbearia':['Fila de quem chega sem horário','Plano de assinatura com cobrança todo mês','Lembrete de corte a cada 15 ou 20 dias','Agenda por barbeiro','Controle de bebidas e produtos vendidos'],
+      'Clínica de estética':['Pacotes e sessões de cada cliente','Ficha e anamnese no celular, com assinatura','Termo de consentimento do procedimento']
+    },
+    postExtra:['Antes e depois em post','Depoimento de cliente'],
+    postHint:'O que você quer receber pronto pra publicar. Pode marcar mais de uma.',
+    foto:['Melhorar luz, pele e recorte','Antes e depois no mesmo padrão','Deixar o feed com a mesma cara','Foto de perfil e capa','Editar os seus vídeos curtos para Reels e TikTok','Montar o antes e depois em vídeo','Editar vídeo com legenda e música','Uma lista do que fotografar e filmar no dia'],
+    site:['Um link com horário, serviço e WhatsApp','Uma página simples do seu negócio','Tabela de serviços e valores','A equipe ver a agenda no celular','Um resumo do mês'],
+    siteFaz:['Mostrar serviços e preços','Agendar online','Mostrar fotos e resultados','Levar para o WhatsApp','Mostrar localização e horário'],
+    sistemaT:'Já usa algum sistema ou app de agenda?', sistemaOp:'Num sistema ou app de agenda',
+    gestao: sub => [
+      EQUIPE('Quantas pessoas atendem'),
+      CAIXA('No sistema da agenda'),
+      ...(sub === 'Clínica de estética' ? [{id:'es_pronto', t:'O que você quer pronto no atendimento', tipo:'varias', o:['Protocolo e retorno do procedimento','Fotos de antes e depois arquivadas no prontuário']}] : []),
+      {id:'re_pergunta', t:'O que o cliente mais pergunta', tipo:'varias', o:['Horário e confirmação','Valor e o que está incluso','Endereço e como chegar','Se tem encaixe','Cuidados depois do atendimento']},
+      {id:'ge_ver', t:VER, tipo:'varias', o:['Quanto entrou no dia e no mês','Agenda do dia e horários vagos','Quem faltou ou desmarcou','Comissão de cada profissional','Produto ou material acabando','Clientes que sumiram há mais de um mês','Avaliações novas no Google']
+        .concat(sub === 'Clínica de estética' ? ['Pacotes e sessões que estão acabando'] : sub === 'Salão masculino ou barbearia' ? ['Assinantes do plano em dia e atrasados'] : [])},
+      OUTRO
+    ],
+    origem:['Indicação','Instagram','Google','WhatsApp','Passando na frente','Outro'],
+    diaSub:{
+      'Cílios e sobrancelha':[{id:'ci_tempo', t:'Quanto tempo dura uma aplicação de extensão', tipo:'uma', o:['Até 1h30','1h30 a 2h30','Mais de 2h30']},{id:'ci_manut', t:'Quantas clientes voltam para a manutenção no prazo', tipo:'uma', o:['Quase todas','Mais da metade','Menos da metade','Não sei']}],
+      'Salão feminino':[{id:'sl_modelo', t:'Como as profissionais trabalham', tipo:'uma', o:['Funcionária registrada','Por comissão','Salão parceiro (aluguel de cadeira)','Misturado']},{id:'sl_produto', t:'Quanto entra com venda de produto', tipo:'uma', o:['Quase nada','Um pouco','Uma parte boa do mês','Não vendo produto']},{id:'sl_longo', t:'Quanto tempo dura o serviço mais longo', tipo:'uma', o:['Até 2 horas','2 a 4 horas','Mais de 4 horas']}],
+      'Salão masculino ou barbearia':[{id:'bb_fila', t:'Como funciona o atendimento', tipo:'uma', o:['Só com horário marcado','Só por ordem de chegada','Os dois']},{id:'sl_modelo', t:'Como os barbeiros trabalham', tipo:'uma', o:['Funcionário registrado','Por comissão','Aluguel de cadeira','Misturado']}],
+      'Clínica de estética':[{id:'cl_avalia', t:'Faz avaliação antes do procedimento?', tipo:'uma', o:['Sim, gratuita','Sim, paga','Não']},{id:'cl_pacote', t:'Quanto das vendas é em pacote de sessões', tipo:'uma', o:['Quase tudo','Metade','Pouco','Não vendo pacote']}]
+    },
+    clientesT:'Quantos clientes você atende por mês', clientes:{'Até 50':40,'51 a 150':100,'151 a 300':225,'Mais de 300':320},
+    valorT:'Quanto custa, em média, um atendimento seu?', valor:{'Até R$ 50':40,'R$ 50 a R$ 100':75,'R$ 100 a R$ 200':150,'R$ 200 a R$ 400':300,'Acima de R$ 400':450},
+    perdT:'Quantas faltas ou desmarcações por semana', perd:{'Quase nenhuma':0,'1 a 3':2,'4 a 10':7,'Mais de 10':11}, fator:1, perdRotulo:'',
+    hora: v => v,
+    paraT:'Você precisa parar o atendimento para responder cliente no WhatsApp?',
+    orgT:'Como vocês organizam a agenda hoje', org:['Pelo WhatsApp','No caderno ou na agenda de papel','Numa planilha','Num sistema ou app de agenda','Ainda sem um jeito fixo'], orgRotulo:'',
+    reserva:['Agenda e confirmação','Clientes voltarem','Caixa e comissão','Post e Instagram','Google','Site ou sistema']
+  },
+
+  oficina: {
+    topT:'Quais são os 3 serviços que mais saem', tabelaT:'Tem tabela de preços dos serviços?', tabelaO:['Sim, atualizada','Tem, mas desatualizada','Não tenho, cada orçamento é um'], epocas:['Antes das férias e viagens','Fim de ano','Época de chuva','Não muda muito'],
+    nome:'Oficina mecânica',
+    subT:'Qual é o tipo da oficina',
+    subs:['Mecânica geral','Funilaria e pintura','Auto elétrica e injeção','Ar-condicionado automotivo','Centro automotivo (pneus, alinhamento, suspensão)','Motos','Diesel e caminhões','Estética automotiva','Outro tipo de oficina'],
+    negocioT:'Nome da oficina',
+    ofereceT:'Quais serviços a oficina faz',
+    oferece:{_:['Mecânica geral','Revisão e troca de óleo','Suspensão e freio','Elétrica e injeção','Funilaria e pintura','Ar-condicionado','Pneus e alinhamento','Motos','Diesel e caminhões','Lavagem, polimento e vitrificação','Venda de peças']},
+    agendaT:'Orçamento, serviço e caixa',
+    agenda:['Ordem de serviço no celular','Checklist de entrada do carro, com fotos','Orçamento com fotos enviado no WhatsApp para o cliente aprovar','Aviso para o cliente quando o carro ficar pronto','Histórico de cada carro pela placa','Lembrete de revisão e troca de óleo','Horário marcado para o carro entrar','Controle de peças no estoque','Pedido de peças ao fornecedor','Garantia do serviço registrada','Caixa e contas a receber','Comissão de cada mecânico','Saber quem sumiu e chamar de volta'],
+    agendaSub:{
+      'Mecânica geral':['Diagnóstico com scanner registrado na ordem de serviço','Lembrete de revisão por quilometragem'],
+      'Funilaria e pintura':['Orçamento para a seguradora, com fotos','Acompanhamento do sinistro com a seguradora','Fotos de cada etapa do reparo para o cliente','Controle de tinta e material'],
+      'Auto elétrica e injeção':['Diagnóstico com scanner registrado na ordem de serviço','Histórico de códigos de falha de cada carro'],
+      'Ar-condicionado automotivo':['Lembrete de higienização todo ano','Controle de gás e peças'],
+      'Centro automotivo (pneus, alinhamento, suspensão)':['Estoque de pneus por medida','Lembrete de rodízio e alinhamento','Orçamento de pneu pelo WhatsApp, com fotos'],
+      'Motos':['Lembrete de revisão por quilometragem','Prazo curto para motoboy que trabalha com a moto'],
+      'Diesel e caminhões':['Controle por frota e por empresa cliente','Faturamento para empresa com prazo','Revisão preventiva por quilometragem'],
+      'Estética automotiva':['Horários por serviço (lavagem, polimento, vitrificação)','Plano mensal de lavagem','Lembrete de manutenção da vitrificação']
+    },
+    postExtra:['Antes e depois do serviço em post','Depoimento de cliente'],
+    postHint:'O que você quer receber pronto pra publicar. Pode marcar mais de uma.',
+    foto:['Foto do carro pronto, com luz e recorte','Antes e depois do serviço no mesmo padrão','Foto da equipe e da oficina','Foto de perfil e capa','Editar os seus vídeos curtos do serviço para Reels e TikTok','Editar vídeo com legenda e música','Uma lista do que fotografar e filmar no dia'],
+    site:['Um link com serviços, endereço e WhatsApp','Uma página simples da oficina','Pedido de orçamento pelo site','Cliente acompanhar o serviço do carro por um link','Um resumo do mês'],
+    siteFaz:['Mostrar os serviços','Receber pedido de orçamento','Mostrar fotos dos serviços','Levar para o WhatsApp','Mostrar localização e horário'],
+    sistemaT:'Já usa algum sistema de oficina (ordem de serviço)?', sistemaOp:'Num sistema de oficina',
+    gestao: () => [
+      EQUIPE('Quantas pessoas trabalham na oficina'),
+      CAIXA('No sistema da oficina'),
+      {id:'of_carros', t:'Quantos carros ficam na oficina ao mesmo tempo', tipo:'uma', o:['Até 3','4 a 10','Mais de 10']},
+      {id:'of_aprova', t:'Como o cliente aprova o orçamento', tipo:'uma', o:['Por telefone','Pelo WhatsApp, com foto','Pessoalmente','Às vezes faço sem aprovar']},
+      {id:'of_tempo_orc', t:'Quanto tempo leva para mandar um orçamento', tipo:'uma', o:['Na hora','No mesmo dia','No dia seguinte ou mais']},
+      {id:'of_pecas', t:'Como compra as peças', tipo:'uma', o:['Por telefone','Pelo WhatsApp com várias lojas','Site ou app de autopeças','O cliente traz a peça']},
+      {id:'of_garantia', t:'Dá garantia por escrito?', tipo:'uma', o:['Sim, na nota ou na ordem de serviço','Só falada','Não']},
+      {id:'of_espera_peca', t:'Quanto tempo o carro fica parado esperando peça', tipo:'uma', o:['Quase nunca espera','1 a 2 dias','3 dias ou mais']},
+      {id:'pagto', t:'Como o cliente paga', tipo:'varias', o:['Pix','Cartão','Dinheiro','Boleto ou faturado','Fiado']},
+      {id:'re_pergunta', t:'O que o cliente mais pergunta', tipo:'varias', o:['Se o carro já está pronto','Valor do orçamento','Que peça foi trocada','Prazo de entrega','Garantia do serviço']},
+      {id:'ge_ver', t:VER, tipo:'varias', o:['Quanto entrou no dia e no mês','Carros na oficina e em que etapa estão','Orçamentos esperando aprovação','Peças acabando ou já pedidas','Comissão de cada mecânico','Contas a receber e fiado','Clientes que passaram da revisão']},
+      OUTRO
+    ],
+    origem:['Indicação','Google','Instagram','Passando na frente','Seguradora','Frota de empresa','Outro'],
+    diaSub:{
+      'Funilaria e pintura':[{id:'of_seguro', t:'Trabalha com seguradora?', tipo:'uma', o:['Sim, com várias','Com uma ou duas','Não']}],
+      'Diesel e caminhões':[{id:'of_frota', t:'Atende frota com contrato?', tipo:'uma', o:['Sim','Não, só avulso']}],
+      'Estética automotiva':[{id:'of_leva', t:'Busca e leva o carro do cliente?', tipo:'uma', o:['Sim','Às vezes','Não']}],
+      'Centro automotivo (pneus, alinhamento, suspensão)':[{id:'of_pneu', t:'Vende pneu ou só faz o serviço?', tipo:'uma', o:['Vendo e faço o serviço','Só faço o serviço']}]
+    },
+    clientesT:'Quantos carros vocês atendem por mês', clientes:{'Até 30':25,'31 a 80':55,'81 a 150':115,'Mais de 150':170},
+    valorT:'Quanto dá, em média, um serviço?', valor:{'Até R$ 200':150,'R$ 200 a R$ 500':350,'R$ 500 a R$ 1.000':750,'R$ 1.000 a R$ 2.000':1500,'Acima de R$ 2.000':2300},
+    perdT:'Quantos orçamentos por semana o cliente não aprova ou some sem responder', perd:{'Quase nenhum':0,'1 a 3':2,'4 a 10':7,'Mais de 10':11}, fator:0.3, perdRotulo:'Orçamentos que não voltam',
+    hora: () => 120,
+    paraT:'Você precisa parar o serviço para responder cliente no WhatsApp?',
+    orgT:'Como vocês controlam os carros e os serviços hoje', org:['Pelo WhatsApp','No caderno ou em papel','Numa planilha','Num sistema de oficina','Ainda sem um jeito fixo'], orgRotulo:'Controle dos serviços',
+    reserva:['Ordem de serviço e orçamento','Aviso de carro pronto','Peças e estoque','Caixa e contas a receber','Post e Instagram','Google','Site ou sistema']
+  },
+
+  advocacia: {
+    topT:'Que tipo de caso mais chega ao escritório', tabelaT:'Usa a tabela de honorários da OAB?', tabelaO:['Sim','Uso como base','Não'],
+    nome:'Escritório de advocacia',
+    subT:'Qual é a sua área principal',
+    subs:['Cível','Trabalhista','Previdenciário (INSS)','Família e sucessões','Criminal','Tributário','Empresarial','Consumidor','Imobiliário','Bancário','Trânsito','Outra área'],
+    negocioT:'Nome do escritório',
+    ofereceT:'Outras áreas em que você atua (se tiver)',
+    oferece:{_:['Cível','Trabalhista','Previdenciário (INSS)','Família e sucessões','Criminal','Tributário','Empresarial','Consumidor','Imobiliário','Bancário','Trânsito','Outra área']},
+    agendaT:'Prazos, clientes e honorários',
+    agenda:['Publicações e intimações com resumo e prazo na agenda','Acompanhar os processos pela OAB','Agenda de audiências e prazos da equipe','Tarefas em sequência para cada tipo de caso','Primeiro atendimento no WhatsApp, com triagem','Procuração e contrato de honorários prontos para assinar','Assinatura digital pelo WhatsApp','Aviso ao cliente quando o processo andar','Documentos de cada cliente organizados','Cobrança de honorários por Pix ou boleto','Controle de honorários a receber','Resumo de atendimentos e audiências gravados','Cálculos do processo','Ver processos parados e valores a levantar'],
+    agendaSub:{
+      'Cível':['Controle de custas e despesas do processo','Cumprimento de sentença e penhora'],
+      'Trabalhista':['Cálculo trabalhista','Audiências de conciliação e instrução na agenda','Parcelas de acordo a receber'],
+      'Previdenciário (INSS)':['Acompanhar pedidos no Meu INSS','Cálculo de tempo de contribuição e do valor do benefício','Lembrete de perícia do cliente','Honorários sobre atrasados (RPV e precatório)'],
+      'Família e sucessões':['Pensão: controle de pagamentos e atrasos','Audiências de conciliação na agenda','Documentos do inventário organizados'],
+      'Criminal':['Plantão e atendimento urgente','Prazos curtos de recurso em destaque','Visitas e audiências de custódia na agenda'],
+      'Tributário':['Prazos de impugnação e recurso administrativo','Acompanhar processos na Receita e no Carf'],
+      'Empresarial':['Contratos dos clientes com vencimento e renovação','Assessoria mensal com cobrança automática'],
+      'Consumidor':['Triagem rápida de casos pelo WhatsApp','Modelos de peça para casos parecidos','Acordos e valores a levantar'],
+      'Imobiliário':['Contratos de compra, venda e locação','Acompanhar matrícula e cartório'],
+      'Bancário':['Cálculo de revisão de contrato','Prazos de busca e apreensão'],
+      'Trânsito':['Prazos de defesa e recurso de multa','Acompanhar processos no Detran']
+    },
+    postExtra:['Post explicando um direito, em linguagem simples'],
+    postHint:'O que você quer receber pronto pra publicar, dentro das regras de publicidade da OAB. Pode marcar mais de uma.',
+    foto:['Foto profissional para perfil e site','Foto do escritório e da equipe','Editar os seus vídeos curtos explicando um direito','Editar vídeo com legenda','Capa e destaques do Instagram','Uma lista de temas para gravar no mês'],
+    site:['Uma página simples do escritório e das áreas','Formulário de primeiro atendimento no site','Cliente acompanhar o processo por um link','Área para o cliente mandar documentos','Um resumo do mês'],
+    siteFaz:['Mostrar as áreas de atuação','Receber contato de quem precisa de atendimento','Publicar artigos e orientações','Levar para o WhatsApp','Mostrar localização e horário'],
+    sistemaT:'Já usa algum sistema jurídico?', sistemaOp:'Num sistema jurídico',
+    travaExtra:['Medo de ir contra as regras da OAB'],
+    redesExtra:['LinkedIn'],
+    gestao: () => [
+      EQUIPE('Quantas pessoas trabalham no escritório'),
+      {id:'adv_processos', t:'Quantos processos ativos o escritório tem', tipo:'uma', o:['Até 50','51 a 200','201 a 500','Mais de 500']},
+      {id:'adv_publi', t:'Como você fica sabendo das publicações e intimações', tipo:'uma', o:['Entro no site do tribunal','Recebo por e-mail de um serviço','Um sistema avisa','Outra pessoa confere']},
+      {id:'adv_tempo_publi', t:'Quanto tempo por dia vai em conferir publicações e andamentos', tipo:'uma', o:['Menos de 30 minutos','30 minutos a 1 hora','Mais de 1 hora']},
+      {id:'adv_prazo_perdido', t:'Nos últimos 12 meses, perdeu ou quase perdeu algum prazo?', tipo:'uma', o:['Não','Quase','Sim, uma vez','Sim, mais de uma']},
+      {id:'adv_docs', t:'Como o cliente manda os documentos', tipo:'varias', o:['Foto pelo WhatsApp','E-mail','Leva no escritório']},
+      {id:'adv_assina', t:'Como o cliente assina a procuração e o contrato', tipo:'uma', o:['No papel, no escritório','Imprime e manda foto','Assinatura eletrônica','Pelo Gov.br']},
+      {id:'adv_peca', t:'Quanto tempo leva para fazer uma petição de rotina', tipo:'uma', o:['Menos de 1 hora','1 a 3 horas','Mais de 3 horas']},
+      {id:'ge_caixa', t:'Como controla os honorários a receber', tipo:'uma', o:['De cabeça','No caderno','Na planilha, conferindo no banco','No sistema, que dá baixa sozinho quando o cliente paga','Não controlo separado']},
+      {id:'adv_audiencias', t:'Quantas audiências o escritório tem por mês', tipo:'uma', o:['Até 5','6 a 20','Mais de 20']},
+      {id:'adv_corresp', t:'Usa advogado correspondente em outra cidade?', tipo:'uma', o:['Sim, sempre','Às vezes','Não']},
+      {id:'adv_cobra', t:'Como você cobra o cliente', tipo:'varias', o:['Pix avulso','Boleto','Cartão','Dinheiro']},
+      {id:'adv_juris', t:'Como você pesquisa jurisprudência', tipo:'varias', o:['Jusbrasil','Site dos tribunais','Inteligência artificial (ChatGPT, Claude)','Pelo sistema jurídico','Quase não pesquiso']},
+      {id:'adv_arquivos', t:'Onde ficam os arquivos dos processos e clientes', tipo:'varias', o:['Só no computador','No Google Drive ou Dropbox','No sistema jurídico','Em papel']},
+      {id:'adv_backup', t:'Tem cópia de segurança desses arquivos fora do computador?', tipo:'uma', o:['Sim, automática','Faço de vez em quando','Não']},
+      {id:'adv_migra', t:'Tem processos e clientes em outro lugar que precisariam vir junto se mudar de sistema?', tipo:'uma', o:['Sim, num sistema','Sim, em planilha','Não']},
+      {id:'adv_atrasado', t:'Quanto tem hoje de honorário atrasado, mais ou menos', tipo:'uma', o:['Nada','Até R$ 2 mil','R$ 2 mil a R$ 10 mil','Mais de R$ 10 mil']},
+      {id:'re_pergunta', t:'O que o cliente mais pergunta', tipo:'varias', o:['Como está o processo','Quando vai receber','Quanto custa','Que documento precisa mandar','Se precisa ir à audiência']},
+      {id:'ge_ver', t:VER, tipo:'varias', o:['Prazos da semana','Audiências do mês','Honorários recebidos e a receber','Processos sem andamento há muito tempo','Valores a levantar (alvarás)','Contatos que ainda não viraram cliente','Produção de cada advogado']},
+      OUTRO
+    ],
+    origem:['Indicação','Instagram','Google','WhatsApp','Outro advogado','Outro'],
+    diaFn: (s, outras) => (ADV_AREA[s] || []).concat(calcAdv([s].concat(outras))),
+    clientesT:'Quantos clientes novos o escritório pega por mês', clientes:{'Até 5':4,'6 a 15':10,'16 a 30':23,'Mais de 30':35},
+    valorT:'Quanto vale, em média, um contrato de honorários?', valor:{'Até R$ 1.000':700,'R$ 1.000 a R$ 3.000':2000,'R$ 3.000 a R$ 6.000':4500,'R$ 6.000 a R$ 15.000':10000,'Acima de R$ 15.000':18000},
+    perdT:'Quantas pessoas por semana chamam para um atendimento e não fecham contrato', perd:{'Quase nenhuma':0,'1 a 3':2,'4 a 10':7,'Mais de 10':11}, fator:0.1, perdRotulo:'Contatos que não fecham',
+    hora: () => 150,
+    paraT:'Você precisa parar o que está fazendo para responder cliente no WhatsApp?',
+    orgT:'Onde você anota prazos, compromissos e audiências', org:['De cabeça','No caderno ou na agenda de papel','Numa planilha','No Google Agenda','Num sistema jurídico'], orgRotulo:'Prazos e audiências',
+    reserva:['Prazos e publicações','Atendimento no WhatsApp','Contrato e assinatura','Honorários a receber','Post e Instagram','Google','Site ou sistema']
+  },
+
+  saude: {
+    topT:'Quais são os 3 atendimentos que mais saem', tabelaT:'Tem tabela de preços pronta?', tabelaO:['Sim, atualizada','Tem, mas desatualizada','Não tenho'],
+    nome:'Consultório ou clínica de saúde',
+    subT:'Qual é a sua área',
+    subs:['Fisioterapia','Odontologia','Psicologia','Nutrição','Consultório médico','Outra área da saúde'],
+    negocioT:'Nome do consultório ou clínica',
+    ofereceT:'Como você atende',
+    oferece:{_:['Particular','Convênio','Atendimento online','Atendimento em domicílio','Pacotes de sessões','Plano mensal']},
+    agendaT:'Agenda, pacientes e caixa',
+    agenda:['Confirmação da consulta pelo WhatsApp','Aviso para mim de cada horário marcado','Paciente marcar sozinho pelo celular','Encaixe e lista de espera','Lembrete de retorno','Prontuário no celular ou no computador','Anamnese e termo de consentimento assinados no celular','Recibo para reembolso do convênio','Nota fiscal ou recibo do Receita Saúde de cada atendimento','Guias e autorização do convênio','Cobrança por Pix e controle de quem pagou','Mensagem de aniversário','Saber quem parou o tratamento e chamar de volta'],
+    agendaSub:{
+      'Fisioterapia':['Pacotes de sessões e quantas faltam','Exercícios de casa enviados no WhatsApp','Evolução de cada sessão registrada'],
+      'Odontologia':['Plano de tratamento com orçamento para aprovar','Lembrete de limpeza a cada 6 meses','Manutenção mensal do aparelho','Raio-x e fotos no prontuário'],
+      'Psicologia':['Link da sessão online enviado sozinho','Cobrança mensal das sessões','Prontuário com sigilo e acesso só seu'],
+      'Nutrição':['Plano alimentar enviado no WhatsApp','Lembrete de retorno em 30 a 45 dias','Acompanhamento de peso e medidas'],
+      'Consultório médico':['Receita e atestado digitais','Pedido de exame e resultado no prontuário']
+    },
+    postExtra:['Post com orientação de saúde, em linguagem simples'],
+    postHint:'O que você quer receber pronto pra publicar, dentro das regras de publicidade do seu conselho. Pode marcar mais de uma.',
+    foto:['Foto profissional para perfil e site','Foto do consultório e da equipe','Editar os seus vídeos curtos com orientação de saúde','Editar vídeo com legenda e música','Foto de perfil e capa','Uma lista do que gravar no mês'],
+    site:['Um link com horário, serviços e WhatsApp','Uma página simples do consultório','Agendamento online pelo site','Convênios que você atende, no site','Um resumo do mês'],
+    siteFaz:['Mostrar serviços e especialidades','Agendar online','Mostrar os convênios','Levar para o WhatsApp','Mostrar localização e horário'],
+    sistemaT:'Já usa algum sistema ou app de agenda e prontuário?', sistemaOp:'Num sistema ou app de agenda',
+    travaExtra:['Medo de ir contra as regras do conselho'],
+    gestao: () => [
+      EQUIPE('Quantos profissionais atendem'),
+      CAIXA('No sistema da clínica'),
+      {id:'sa_conv', t:'Quantos convênios você atende', tipo:'uma', o:['Nenhum, só particular','1 a 3','4 ou mais']},
+      {id:'sa_retorno', t:'Cobra o retorno?', tipo:'uma', o:['Não','Sim','Depende do caso']},
+      {id:'sa_prontuario', t:'Como é o prontuário hoje', tipo:'uma', o:['No papel','No Word ou na planilha','Num sistema','Não faço']},
+      {id:'sa_nota', t:'Como entrega nota ou recibo', tipo:'uma', o:['Nota fiscal sempre','Recibo pelo Receita Saúde','Recibo de papel','Só quando pedem']},
+      {id:'sa_sala', t:'Onde você atende', tipo:'uma', o:['Sala ou clínica própria','Divido a sala','Alugo horário em clínica']},
+      {id:'sa_espera', t:'Quanto tempo um paciente novo espera para conseguir horário', tipo:'uma', o:['Na mesma semana','1 a 2 semanas','Mais de 2 semanas']},
+      {id:'re_pergunta', t:'O que o paciente mais pergunta', tipo:'varias', o:['Horário e confirmação','Valor da consulta','Se atende o convênio','Endereço e como chegar','Recibo ou nota para reembolso']},
+      {id:'ge_ver', t:VER, tipo:'varias', o:['Quanto entrou no dia e no mês','Agenda do dia e horários vagos','Quem faltou ou desmarcou','Pacientes que pararam o tratamento','O que o convênio já pagou e o que falta','Repasse de cada profissional','Avaliações novas no Google']},
+      OUTRO
+    ],
+    origem:['Indicação','Convênio','Instagram','Google','Outro profissional encaminha','Outro'],
+    diaSub:{
+      'Fisioterapia':[{id:'fi_pacote', t:'Quantas sessões tem um pacote, em média', tipo:'uma', o:['Até 5','6 a 10','Mais de 10','Não vendo pacote']}],
+      'Odontologia':[{id:'od_orc', t:'Quantos planos de tratamento o paciente não aprova por mês', tipo:'uma', o:['Quase nenhum','1 a 3','4 a 10','Mais de 10']}],
+      'Psicologia':[{id:'ps_online', t:'Quanto das sessões é online', tipo:'uma', o:['Nenhuma','Metade ou menos','A maioria']}],
+      'Nutrição':[{id:'nu_plano', t:'Como entrega o plano alimentar', tipo:'uma', o:['No papel','Em PDF','Por um app']}],
+      'Consultório médico':[{id:'me_receita', t:'Já usa receita e atestado digitais?', tipo:'uma', o:['Sim','Não']}]
+    },
+    clientesT:'Quantos atendimentos você faz por mês', clientes:{'Até 50':40,'51 a 150':100,'151 a 300':225,'Mais de 300':320},
+    valorT:'Quanto custa, em média, uma consulta ou sessão?', valor:{'Até R$ 80':60,'R$ 80 a R$ 150':115,'R$ 150 a R$ 300':225,'R$ 300 a R$ 500':400,'Acima de R$ 500':600},
+    perdT:'Quantas faltas ou desmarcações por semana', perd:{'Quase nenhuma':0,'1 a 3':2,'4 a 10':7,'Mais de 10':11}, fator:1, perdRotulo:'',
+    hora: v => v,
+    paraT:'Você precisa parar o atendimento para responder paciente no WhatsApp?',
+    orgT:'Como vocês organizam a agenda hoje', org:['Pelo WhatsApp','No caderno ou na agenda de papel','Numa planilha','Num sistema ou app de agenda','Ainda sem um jeito fixo'], orgRotulo:'',
+    reserva:['Agenda e confirmação','Prontuário','Recibo e nota','Pacientes voltarem','Post e Instagram','Google','Site ou sistema']
+  },
+
+  loja: {
+    topT:'Quais são os 3 produtos que mais vendem', tabelaT:'Tem lista de preços pronta para mandar?', tabelaO:['Sim, atualizada','Tem, mas desatualizada','Não tenho'], epocas:['Natal','Dia das Mães','Dia dos Pais','Dia das Crianças','Volta às aulas','Black Friday','Não muda muito'],
+    nome:'Loja e comércio',
+    subT:'Qual é o tipo de loja',
+    subs:['Vestuário e calçados','Ótica','Cosméticos e perfumaria','Pet shop','Materiais de construção e ferragens','Celulares e eletrônicos','Alimentação (padaria, mercearia, empório)','Outro tipo de loja'],
+    negocioT:'Nome da loja',
+    ofereceT:'Onde e como você vende',
+    oferece:{_:['Na loja física','Pelo WhatsApp','Pelo Instagram','Loja virtual','Shopee ou Mercado Livre']},
+    agendaT:'Vendas, estoque e caixa',
+    agenda:['Catálogo no WhatsApp com preço','Responder preço e estoque no WhatsApp e no direct','Controle de estoque','Aviso de produto acabando','Pedido ao fornecedor','Cadastro de clientes e do que compraram','Mensagem para cliente que não volta há tempo','Promoção para a lista de clientes no WhatsApp','Mensagem de aniversário','Caixa do dia e formas de pagamento','Crediário e fiado com cobrança','Comissão de vendedor','Nota fiscal das vendas'],
+    agendaSub:{
+      'Vestuário e calçados':['Estoque por tamanho e cor','Troca e devolução registradas','Sacolinha ou condicional','Aviso de coleção nova para quem já comprou'],
+      'Ótica':['Receita (grau) de cada cliente guardada','Prazo do laboratório e aviso de óculos pronto','Lembrete do exame de vista todo ano','Orçamento de lente para aprovar'],
+      'Cosméticos e perfumaria':['Controle de validade','Kits e presentes montados','Lembrete para comprar de novo','Venda por revendedoras'],
+      'Pet shop':['Agenda de banho e tosa','Lembrete de vacina e vermífugo','Lembrete para comprar ração de novo','Leva e traz do pet'],
+      'Materiais de construção e ferragens':['Orçamento por lista de material','Agenda de entregas','Preço especial para profissional (pedreiro, eletricista)'],
+      'Celulares e eletrônicos':['Ordem de serviço de conserto','Aviso de aparelho pronto','Garantia registrada'],
+      'Alimentação (padaria, mercearia, empório)':['Cardápio e pedidos pelo WhatsApp','Encomendas com data de retirada','Controle de validade','Entregas do dia']
+    },
+    postExtra:['Post de produto com preço','Lançamento e promoção','Depoimento de cliente'],
+    postHint:'O que você quer receber pronto pra publicar. Pode marcar mais de uma.',
+    foto:['Foto de produto com fundo limpo','Foto de produto em uso','Catálogo de fotos para o WhatsApp','Editar os seus vídeos curtos de produto para Reels e TikTok','Deixar o feed com a mesma cara','Foto de perfil e capa','Editar vídeo com legenda e música'],
+    fotoSub:{'Vestuário e calçados':['Look montado com várias peças'],'Ótica':['Foto de armação no rosto']},
+    site:['Catálogo online com preço e WhatsApp','Loja virtual com pagamento','Uma página simples da loja','Um resumo do mês'],
+    siteFaz:['Mostrar os produtos e preços','Vender e receber pelo site','Levar para o WhatsApp','Mostrar localização e horário','Mostrar promoções'],
+    sistemaT:'Já usa algum sistema de vendas ou estoque?', sistemaOp:'Num sistema de vendas',
+    gestao: () => [
+      EQUIPE('Quantas pessoas trabalham na loja'),
+      CAIXA('No sistema da loja'),
+      {id:'lj_estoque', t:'Como controla o estoque hoje', tipo:'uma', o:['De cabeça','No caderno','Na planilha','No sistema da loja','Não controlo']},
+      {id:'lj_produtos', t:'Quantos produtos diferentes tem na loja', tipo:'uma', o:['Até 100','101 a 500','501 a 2.000','Mais de 2.000']},
+      {id:'lj_online', t:'Quanto das vendas vem do WhatsApp e do Instagram', tipo:'uma', o:['Quase nada','Até metade','Mais da metade']},
+      {id:'lj_entrega', t:'Faz entrega?', tipo:'uma', o:['Sim, própria','Sim, por motoboy ou app','Só retirada']},
+      {id:'lj_nota', t:'Emite nota fiscal?', tipo:'uma', o:['Sempre','Só quando pedem','Não emito']},
+      {id:'pagto', t:'Como o cliente paga', tipo:'varias', o:['Pix','Cartão','Dinheiro','Crediário próprio','Boleto']},
+      {id:'re_pergunta', t:'O que o cliente mais pergunta', tipo:'varias', o:['Preço','Se tem no estoque','Tamanho, cor ou modelo','Se entrega e quanto custa','Formas de pagamento e parcelas']},
+      {id:'ge_ver', t:VER, tipo:'varias', o:['Quanto vendeu no dia e no mês','Produtos que mais vendem','Produtos parados no estoque','Produto acabando','Quem deve no crediário ou fiado','Comissão de cada vendedor','Clientes que não compram há tempo']},
+      OUTRO
+    ],
+    origem:['Passando na frente','Instagram','WhatsApp','Google','Indicação','Marketplace','Outro'],
+    diaSub:{
+      'Ótica':[{id:'ot_exame', t:'Tem exame de vista na loja ou com parceiro?', tipo:'uma', o:['Na loja','Com parceiro','Não']}],
+      'Pet shop':[{id:'pt_banho', t:'Faz banho e tosa?', tipo:'uma', o:['Sim','Não']}],
+      'Vestuário e calçados':[{id:'vs_troca', t:'Quantas trocas por semana', tipo:'uma', o:['Quase nenhuma','1 a 5','Mais de 5']}],
+      'Alimentação (padaria, mercearia, empório)':[{id:'al_encomenda', t:'Trabalha com encomenda?', tipo:'uma', o:['Sim, muito','Às vezes','Não']}]
+    },
+    clientesT:'Quantas vendas a loja faz por mês', clientes:{'Até 100':70,'101 a 300':200,'301 a 800':550,'Mais de 800':900},
+    valorT:'Quanto dá, em média, uma venda?', valor:{'Até R$ 50':35,'R$ 50 a R$ 150':100,'R$ 150 a R$ 300':225,'R$ 300 a R$ 600':450,'Acima de R$ 600':700},
+    perdT:'Quantas pessoas por semana perguntam preço no WhatsApp ou no direct e não compram', perd:{'Quase nenhuma':0,'1 a 5':3,'6 a 20':13,'Mais de 20':22}, fator:0.2, perdRotulo:'Perguntam e não compram',
+    hora: v => v * 0.5,
+    paraT:'Você precisa parar de atender no balcão para responder WhatsApp?',
+    orgT:'Como vocês registram as vendas hoje', org:['No caderno','Numa planilha','Só na maquininha','Num sistema de vendas','Ainda sem um jeito fixo'], orgRotulo:'Registro das vendas',
+    reserva:['Vendas no WhatsApp','Estoque','Caixa e crediário','Clientes voltarem','Post e Instagram','Google','Site ou loja virtual']
+  },
+  vendas: {
+    topT:'Quais são os 3 produtos que mais vendem', tabelaT:'Tem lista de preços pronta para mandar?', tabelaO:['Sim, atualizada','Tem, mas desatualizada','Não tenho'], epocas:['Natal','Dia das Mães','Dia dos Pais','Volta às aulas','Black Friday','Safra ou colheita','Não muda muito'],
+    nome:'Vendas e representação comercial',
+    subT:'Como você trabalha',
+    subs:['Representante comercial','Vendas externas ou porta a porta, com crediário','Distribuidor ou atacado','Vendedor autônomo','Outro tipo de venda'],
+    negocioT:'Nome da empresa (ou o nome com que você trabalha)',
+    ofereceT:'O que você vende',
+    oferece:{_:['Roupas e calçados','Cosméticos e perfumes','Alimentos e bebidas','Cama, mesa, banho e utilidades','Materiais e ferramentas','Produtos para o agro','Peças e acessórios','Serviços','Outro']},
+    agendaT:'Clientes, pedidos e cobrança',
+    agenda:['Carteira de clientes com histórico de compra','Rota de visitas do dia','Pedido pelo celular, com catálogo e preço','Catálogo no WhatsApp','Lembrete para chamar cliente que parou de comprar','Retorno no WhatsApp depois do orçamento','Cobrança das parcelas pelo WhatsApp','Baixa do pagamento quando o Pix cai','Lista de quem está atrasado','Metas e relatório de vendas','Caixa e contas a receber','Mensagem de aniversário'],
+    agendaSub:{
+      'Representante comercial':['Comissão a receber de cada representada','Pedidos enviados a cada representada','Tabela de preço de cada representada'],
+      'Vendas externas ou porta a porta, com crediário':['Carnê ou boleto das parcelas','Limite de crédito de cada cliente','Rota de cobrança do dia','Aviso antes do vencimento da parcela'],
+      'Distribuidor ou atacado':['Estoque e separação dos pedidos','Rota de entrega','Preço por cliente ou por volume','Comissão dos vendedores'],
+      'Vendedor autônomo':['Estoque do que levo para vender','Separar o que é da empresa e o que é meu']
+    },
+    postExtra:['Post de produto com preço','Lançamento e promoção','Depoimento de cliente'],
+    postHint:'O que você quer receber pronto pra publicar. Pode marcar mais de uma.',
+    foto:['Foto de produto com fundo limpo','Catálogo de fotos para o WhatsApp','Editar os seus vídeos curtos de produto para Reels e TikTok','Foto profissional para perfil','Editar vídeo com legenda e música'],
+    site:['Catálogo online com preço e WhatsApp','Pedido online para os clientes','Uma página simples do seu trabalho','Página para o cliente ver as parcelas','Um resumo do mês'],
+    siteFaz:['Mostrar os produtos e preços','Receber pedidos','Levar para o WhatsApp','Mostrar as marcas que você vende','Mostrar como comprar'],
+    sistemaT:'Já usa algum sistema de vendas, pedidos ou cobrança?', sistemaOp:'Num sistema de vendas',
+    gestao: () => [
+      EQUIPE('Quantas pessoas vendem com você'),
+      {id:'vd_carteira', t:'Quantos clientes ativos tem na carteira', tipo:'uma', o:['Até 50','51 a 200','201 a 500','Mais de 500']},
+      {id:'ge_caixa', t:'Como controla o que tem a receber', tipo:'uma', o:['De cabeça','No caderno ou na ficha','Na planilha','No sistema','Não controlo']},
+      {id:'vd_visitas', t:'Quantas visitas você faz por dia', tipo:'uma', o:['Até 5','6 a 15','Mais de 15','Não visito, vendo à distância']},
+      {id:'vd_meta', t:'Tem meta de vendas por mês?', tipo:'uma', o:['Sim, da empresa','Sim, minha','Não']},
+      {id:'vd_catalogo', t:'O catálogo que você usa é', tipo:'uma', o:['De papel','Em PDF','No app da empresa','Não tenho catálogo']},
+      {id:'vd_cidades', t:'Em quantas cidades você atende', tipo:'uma', o:['Só na minha','2 a 5','Mais de 5']},
+      {id:'vd_atraso', t:'Quanto tem hoje a receber atrasado, mais ou menos', tipo:'uma', o:['Nada','Até R$ 2 mil','R$ 2 mil a R$ 10 mil','Mais de R$ 10 mil']},
+      {id:'re_pergunta', t:'O que o cliente mais pergunta', tipo:'varias', o:['Preço e condições','Prazo de entrega','Valor da parcela e vencimento','Se tem novidade','Como pagar']},
+      {id:'ge_ver', t:VER, tipo:'varias', o:['Quanto vendi no dia e no mês','Quanto tenho a receber','Quem está atrasado','Comissão a receber','Clientes que não compram há tempo','Pedidos que faltam entregar','Meta do mês']},
+      OUTRO
+    ],
+    origem:['Indicação','Visita na rua','WhatsApp','Instagram','Lista da empresa','Outro'],
+    diaSub:{
+      'Representante comercial':[{id:'rp_empresas', t:'Quantas empresas você representa', tipo:'uma', o:['1','2 a 4','5 ou mais']}],
+      'Vendas externas ou porta a porta, com crediário':[{id:'pp_parcelas', t:'Em quantas parcelas costuma vender', tipo:'uma', o:['Até 3','4 a 6','Mais de 6']}],
+      'Distribuidor ou atacado':[{id:'ds_entrega', t:'Como faz a entrega', tipo:'uma', o:['Entrega própria','Transportadora','O cliente retira']}]
+    },
+    clientesT:'Quantos pedidos ou vendas você faz por mês', clientes:{'Até 30':20,'31 a 100':65,'101 a 300':200,'Mais de 300':350},
+    valorT:'Quanto dá, em média, um pedido ou uma venda?', valor:{'Até R$ 100':70,'R$ 100 a R$ 300':200,'R$ 300 a R$ 1.000':650,'R$ 1.000 a R$ 3.000':2000,'Acima de R$ 3.000':4000},
+    perdT:'Quantas parcelas atrasam ou quantos pedidos se perdem por semana', perd:{'Quase nenhum':0,'1 a 3':2,'4 a 10':7,'Mais de 10':11}, fator:0.3, perdRotulo:'Parcelas atrasadas ou pedidos perdidos',
+    hora: () => 80,
+    paraT:'Você precisa parar a visita ou a venda para responder WhatsApp?',
+    orgT:'Como você faz os pedidos e controla os clientes hoje', org:['Talão de papel','Pelo WhatsApp','No caderno ou na ficha','Numa planilha','No app da empresa','Num sistema de vendas','Ainda sem um jeito fixo'], orgRotulo:'Controle de clientes e pedidos',
+    reserva:['Carteira e rota de visitas','Pedidos e catálogo','Cobrança e atrasados','Comissão a receber','Post e Instagram','Google','Site ou sistema']
+  }
+};
+const RAMO_IDS = Object.keys(RAMOS);
+const RAMO_NOMES = RAMO_IDS.map(k => RAMOS[k].nome);
+const CHAVE = 'mapa-rotina-v6';
+const SEP = ' · ';
+const seta = '<svg class="ico" style="color:#fff" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+const ICO = {
+  agenda: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+  post: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',
+  foto: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="18" height="14" rx="2"/><circle cx="12" cy="13" r="3.5"/><path d="M9 6l1.5-2h3L15 6"/></svg>',
+  site: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>',
+  google: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>'
+};
+const ETAPAS = ['Seu negócio','O que quer pronto','Conteúdo e foto','Dia a dia','O espaço'];
+
+let d = {};
+try { d = JSON.parse(localStorage.getItem(CHAVE) || '{}') || {}; } catch (e) { d = {}; }
+if (typeof d.passo !== 'number') d.passo = -1;
+if (!d.r) d.r = {};
+const r = d.r;
+function salvar(){ try { localStorage.setItem(CHAVE, JSON.stringify(d)); } catch (e) {} }
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const lista = id => Array.isArray(r[id]) ? r[id] : [];
+const t = id => String(r[id] || '').trim();
+
+// ----- ramo atual -----
+function cfg(){ const k = RAMO_IDS.find(k => RAMOS[k].nome === r.ramo); return k ? RAMOS[k] : null; }
+function sub(){ const c = cfg(); return c && c.subs && c.subs.includes(r.subtipo) ? r.subtipo : ''; }
+function precisaSub(){ const c = cfg(); return !!(c && c.subs); }
+
+// ----- perguntas de cada etapa (catálogo) -----
+function Q1(){
+  const c = cfg(), s = sub();
+  const qs = [{id:'ramo', tipo:'uma', t:'Qual é o ramo do seu negócio', o:RAMO_NOMES}];
+  if (c && c.subs) qs.push({id:'subtipo', tipo:'uma', t:c.subT, o:c.subs});
+  if (c && (!c.subs || s)) qs.push({id:'oferece', tipo:'varias', t:c.ofereceT, o:(c.oferece[s] || c.oferece._ || []).filter(x => x !== s)});
+  qs.push({id:'nome', tipo:'linha', t:'Seu nome'});
+  qs.push({id:'whats', tipo:'linha', t:'Contato', ph:'(17) 9...'});
+  qs.push({id:'clinica', tipo:'linha', t:c ? c.negocioT : 'Nome do seu negócio'});
+  qs.push({id:'cidade', tipo:'linha', t:'Cidade'});
+  qs.push({id:'tempo_neg', tipo:'uma', t:'Há quanto tempo o negócio existe', o:['Menos de 1 ano','1 a 3 anos','3 a 10 anos','Mais de 10 anos']});
+  return qs;
+}
+function PRONTO(){
+  const c = cfg(), s = sub();
+  if (!c) return [];
+  return [
+    {id:'g_agenda', ico:'agenda', t:c.agendaT, h:'O que você quer pronto. Pode marcar mais de uma.', o:c.agenda.concat((c.agendaSub && c.agendaSub[s]) || [])},
+    {id:'g_post', ico:'post', t:'Post, carrossel e legenda (rede social)', h:c.postHint, o:POST_BASE.concat(c.postExtra || [])},
+    {id:'g_google', ico:'google', t:'Google (perfil da empresa e Maps)', h:'O que você quer pronto no Google. Pode marcar mais de uma.', o:GOOGLE_O},
+    {id:'g_foto', ico:'foto', t:'Foto e vídeo', h:FOTO_AVISO, o:c.foto.concat((c.fotoSub && c.fotoSub[s]) || [])},
+    {id:'g_site', ico:'site', t:'Site, link e sistema', h:'Página, link do seu negócio ou um sistema de verdade. Pode marcar mais de uma.', o:c.site}
+  ].map(g => Object.assign({tipo:'varias'}, g));
+}
+function SITE_Q(){
+  const c = cfg();
+  return [
+    {id:'site_atual', t:'Quando o site foi atualizado pela última vez', tipo:'uma', o:['Este mês','Este ano','Mais de um ano','Não sei']},
+    {id:'site_quem', t:'Quem cuida do site hoje', tipo:'uma', o:['Eu','Alguém da equipe','Uma empresa ou pessoa contratada','Ninguém']},
+    {id:'site_mexe', t:'Você consegue mexer nele sem ajuda?', tipo:'uma', o:['Sim','Não']},
+    {id:'site_google', t:'O site aparece no Google quando procuram o nome do seu negócio?', tipo:'uma', o:['Sim','Não','Não sei']},
+    {id:'site_celular', t:'Abre bem no celular?', tipo:'uma', o:['Sim','Não','Não sei']},
+    {id:'site_faz', t:'O que o site precisa fazer', tipo:'varias', o:c ? c.siteFaz : []},
+    {id:'site_incomoda', t:'O que mais te incomoda nele hoje', tipo:'texto'},
+    {id:'site_prefere', t:'Você prefere', tipo:'uma', o:['Ajustar o site atual','Fazer um novo','Tanto faz']}
+  ];
+}
+const SIST_Q = [
+  {id:'sist_bom', t:'O que funciona bem nele', tipo:'texto'},
+  {id:'sist_falta', t:'O que falta ou atrapalha', tipo:'texto'},
+  {id:'sist_paga', t:'Quanto você paga por mês nele', tipo:'uma', o:['Nada','Até R$ 50','R$ 51 a 150','Mais de R$ 150']},
+  {id:'sist_troca', t:'Trocaria de sistema se outro resolvesse melhor?', tipo:'uma', o:['Sim','Talvez','Não']}
+];
+function JA_TEM(){
+  const c = cfg();
+  const qs = [{id:'tem_site', t:'Você já tem site?', tipo:'uma', o:['Não','Sim']}];
+  if (r.tem_site === 'Sim') qs.push({id:'site_nome', t:'Qual o nome ou endereço do site', tipo:'linha', grupo:'site'}, ...SITE_Q().map(q => Object.assign({grupo:'site'}, q)));
+  qs.push({id:'tem_sistema', t:c ? c.sistemaT : 'Já usa algum sistema?', tipo:'uma', o:['Não','Sim']});
+  if (r.tem_sistema === 'Sim') qs.push({id:'sistema_nome', t:'Qual o nome do sistema ou app', tipo:'linha', grupo:'sist'}, ...SIST_Q.map(q => Object.assign({grupo:'sist'}, q)));
+  return qs;
+}
+function Q3(){
+  const c = cfg() || {};
+  return [
+    {id:'redes', tipo:'varias', t:'Onde o seu negócio aparece', o:['Instagram','Status do WhatsApp','TikTok','Google','Facebook'].concat(c.redesExtra || [])},
+    {id:'insta', tipo:'linha', t:'Qual é o @ do Instagram (se tiver)', ph:'@'},
+    {id:'posta', tipo:'uma', t:'Quem publica hoje', o:['Eu, quando sobra tempo','Alguém da equipe','Quase ninguém publica','Já tem alguém de fora']},
+    {id:'trava', tipo:'varias', t:'O que trava na hora de publicar', o:['Não sei o que postar','Falta foto boa','Não sobra tempo de editar','Falta a legenda','Não consigo manter a semana','Falta quem monte o carrossel'].concat(c.travaExtra || [])},
+    {id:'gancho', tipo:'uma', t:'Você já faz conteúdo com gancho (aquela frase do começo que prende a atenção)?', o:['Sim','Às vezes','Não','Não sei o que é']},
+    {id:'fotos', tipo:'uma', t:'Como estão as fotos hoje', o:['Estão boas','Tem foto, mas cada uma de um jeito','Quase não fotografamos']}
+  ];
+}
+function GESTAO(){
+  const c = cfg();
+  if (!c) return [];
+  const g = c.gestao(sub());
+  const comuns = [
+    {id:'origem', tipo:'varias', t:'Por onde chegam os clientes novos', o:c.origem || ['Indicação','Instagram','Google','WhatsApp','Outro']},
+    {id:'quem_responde', tipo:'uma', t:'Quem responde o WhatsApp do negócio', o:['Eu','Recepção ou secretária','Cada um responde o seu','Não tem ninguém fixo']},
+    {id:'resposta', tipo:'uma', t:'Quanto tempo leva para responder quem chama no WhatsApp', o:['Na hora','No mesmo dia','No dia seguinte ou mais']},
+    {id:'top', tipo:'texto', t:c.topT + ' (opcional)'},
+    {id:'tabela', tipo:'uma', t:c.tabelaT, o:c.tabelaO}
+  ].concat(c.epocas ? [{id:'epocas', tipo:'varias', t:'Em que época do ano vende mais', o:c.epocas}] : []);
+  const extra = ((c.diaSub && c.diaSub[sub()]) || []).concat(c.diaFn && sub() ? c.diaFn(sub(), lista('oferece')) : []);
+  return [g[0]].concat(comuns, g.slice(1, -1), extra, g.slice(-1));
+}
+const nsei = o => Object.keys(o).concat('Não sei');
+function Q5(){
+  const c = cfg();
+  if (!c) return [];
+  const equip = ['Computador ou notebook','Celular só do negócio','WhatsApp Business','Maquininha de cartão ou Pix','Tablet na recepção','Impressora'];
+  if (c === RAMOS.loja) equip.push('Leitor de código de barras');
+  if (c === RAMOS.oficina) equip.push('Scanner de diagnóstico');
+  const nome = String(r.sistema_nome || '').trim();
+  return [
+    {id:'tv', tipo:'uma', t:'No seu espaço tem TV?', o:['Tem, e fica ligada','Tem, mas está parada','Não tem']},
+    {id:'internet', tipo:'uma', t:'A internet é fibra?', o:['É fibra','Não é fibra','Cai direto','Não sei dizer']},
+    {id:'equip', tipo:'varias', t:'O que mais tem no seu espaço', o:equip},
+    {id:'ia', tipo:'uma', t:'Você já usa inteligência artificial?', o:['Não uso','Só converso no chat','Mando foto ou um texto, de vez em quando','Peço post, legenda e ideia','Já uso no dia a dia do negócio']},
+    {id:'dias', tipo:'uma', t:'Em que dias você atende', o:Object.keys(DIAS)},
+    ...(r.dias === 'Sem dia fixo' ? [{id:'dias_semana', tipo:'uma', t:'Quantos dias por semana, em média', o:Object.keys(DIAS_SEMANA), grupo:'dias'}] : []),
+    {id:'horario', tipo:'uma', t:'Qual é o seu horário de atendimento', o:[HORA_COM,'Outro horário','Não tenho horário fixo']},
+    ...(r.horario === 'Outro horário' ? [{id:'abre', tipo:'hora', t:'Abre às', grupo:'hor'},{id:'fecha', tipo:'hora', t:'Fecha às', grupo:'hor'}] : []),
+    ...(r.horario === 'Não tenho horário fixo' ? [{id:'horas_dia', tipo:'uma', t:'Quantas horas por dia, em média', o:Object.keys(HORAS_DIA), grupo:'hor'}] : []),
+    {id:'clientes_mes', tipo:'uma', t:c.clientesT, o:nsei(c.clientes)},
+    {id:'valor', tipo:'uma', t:c.valorT, o:nsei(c.valor)},
+    {id:'faltas', tipo:'uma', t:c.perdT, o:nsei(c.perd)},
+    {id:'tempo', tipo:'uma', t:'Quanto tempo por dia você passa respondendo WhatsApp', o:['Menos de 1 hora','1 a 2 horas','3 a 4 horas','Quase o dia todo','Não sei']},
+    {id:'para_atend', tipo:'uma', t:c.paraT, o:['Sempre','Às vezes','Quase nunca']},
+    {id:'agenda', tipo:'varias', t:c.orgT, o:c.org, sub: r.tem_sistema === 'Sim' ? 'Você já contou na etapa 2 que usa ' + (nome || 'um sistema') + '. Só confira. Pode marcar mais de uma.' : ''},
+    {id:'prioridade', tipo:'ordem', t:'Quais são suas prioridades para resolver este mês?', max:3},
+    {id:'investe', tipo:'uma', t:'Quanto você pode investir por mês para resolver esses problemas?', o:['R$ 300 a R$ 500','R$ 500 a R$ 800','R$ 800 a R$ 1.200','Acima de R$ 1.200']},
+    {id:'_aviso', tipo:'aviso'},
+    {id:'agora', tipo:'uma', t:'Você quer resolver tudo de uma vez ou por etapas?', o:['Tudo de uma vez','Por etapas, começando pela primeira prioridade','Primeiro quero entender o que dá para fazer']}
+  ];
+}
+function todas(){ return [].concat(Q1(), PRONTO(), JA_TEM(), Q3(), GESTAO(), Q5()); }
+
+// Tira respostas que não existem mais no ramo atual (quando ela troca de ramo ou de tipo)
+function podar(){
+  if (!cfg()) return;
+  const qs = todas().filter(q => q.o);
+  const sist = cfg().sistemaOp;
+  qs.forEach(q => {
+    if (q.tipo === 'uma' && r[q.id] && !q.o.includes(r[q.id])) r[q.id] = '';
+    if (q.tipo === 'varias' && Array.isArray(r[q.id])) r[q.id] = r[q.id].filter(x => q.o.includes(x));
+  });
+  if (r._pre_agenda && r._pre_agenda !== sist) r._pre_agenda = '';
+}
+
+// ----- desenho das perguntas -----
+function uma(q){
+  return '<div class="q"><p class="lb" style="margin:0">' + esc(q.t) + '</p>' + (q.sub ? '<p class="hint">' + esc(q.sub) + '</p>' : '') +
+    '<div class="chips" role="radiogroup" aria-label="' + esc(q.t) + '">' +
+    q.o.map(x => '<button type="button" class="chip" role="radio" data-uma="' + q.id + '" data-v="' + esc(x) + '" aria-checked="' + (r[q.id] === x) + '">' + esc(x) + '</button>').join('') +
+    '</div></div>';
+}
+function varias(q, antes){
+  return '<div class="q" role="group" aria-label="' + esc(q.t) + '"><p class="lb" style="margin:0">' + (q.ico ? ICO[q.ico] : '') + esc(q.t) + '</p>' +
+    '<p class="hint">' + esc(q.h || q.sub || 'Pode marcar mais de uma.') + '</p>' + (antes ? antes + '<p class="lb" style="margin-top:26px">O que você quer pronto</p>' : '') + '<div class="chips">' +
+    q.o.map(x => '<button type="button" class="chip" data-varias="' + q.id + '" data-v="' + esc(x) + '" aria-pressed="' + lista(q.id).includes(x) + '">' + esc(x) + '</button>').join('') +
+    '</div></div>';
+}
+function texto(q){
+  const v = esc(r[q.id] || '');
+  if (q.tipo === 'hora') return '<div class="q"><label for="f_' + q.id + '">' + esc(q.t) + '</label><input type="time" id="f_' + q.id + '" data-txt="' + q.id + '" value="' + v + '" style="max-width:180px"></div>';
+  const linha = q.tipo === 'linha';
+  return '<div class="q"><label for="f_' + q.id + '">' + esc(q.t) + '</label>' +
+    (linha ? '<input id="f_' + q.id + '" data-txt="' + q.id + '" value="' + v + '"' + (q.ph ? ' placeholder="' + esc(q.ph) + '"' : '') + (q.id === 'whats' ? ' inputmode="tel" autocomplete="tel"' : '') + (q.id === 'nome' ? ' autocomplete="name"' : '') + '>'
+           : '<textarea id="f_' + q.id + '" data-txt="' + q.id + '">' + v + '</textarea>') + '</div>';
+}
+function chipOrdem(id, x){
+  const i = lista(id).indexOf(x);
+  return (i >= 0 ? '<span class="ord">' + (i + 1) + 'ª</span>' : '') + esc(x);
+}
+function marcadasAntes(){
+  const qs = PRONTO().concat(Q3().filter(q => q.id === 'trava'), GESTAO().filter(q => q.id === 'es_pronto' || q.id === 'ge_ver'));
+  const l = [];
+  qs.forEach(q => lista(q.id).forEach(x => { if (q.o.includes(x) && !l.includes(x)) l.push(x); }));
+  return l;
+}
+function opcoesPrioridade(){
+  const m = marcadasAntes();
+  const base = m.length ? m : (cfg() ? cfg().reserva : []);
+  if (Array.isArray(r.prioridade)) { const f = r.prioridade.filter(x => base.includes(x)); if (f.length !== r.prioridade.length) { r.prioridade = f; salvar(); } }
+  return base;
+}
+function ordem(q){
+  const o = opcoesPrioridade();
+  const sub = marcadasAntes().length ? 'Aqui estão as coisas que você marcou antes. Toque na ordem: a primeira é a 1ª prioridade. Até ' + q.max + '.' : 'Toque na ordem: a primeira que você tocar é a 1ª prioridade. Até ' + q.max + '.';
+  return '<div class="q" role="group" aria-label="' + esc(q.t) + '"><p class="lb" style="margin:0">' + esc(q.t) + '</p>' +
+    '<p class="hint">' + esc(sub) + '</p><div class="chips">' +
+    o.map(x => '<button type="button" class="chip" data-ordem="' + q.id + '" data-max="' + q.max + '" data-v="' + esc(x) + '" aria-pressed="' + lista(q.id).includes(x) + '">' + chipOrdem(q.id, x) + '</button>').join('') +
+    '</div></div>';
+}
+function um(q){
+  if (q.tipo === 'uma') return uma(q);
+  if (q.tipo === 'varias') return varias(q);
+  if (q.tipo === 'ordem') return ordem(q);
+  if (q.tipo === 'aviso') return '<div id="aviso_inv">' + avisoInvest() + '</div>';
+  return texto(q);
+}
+function render(qs){
+  let h = '', aberto = '';
+  qs.forEach(q => {
+    const g = q.grupo || '';
+    if (g !== aberto) { if (aberto) h += '</div>'; if (g) h += '<div class="subq">'; aberto = g; }
+    h += um(q);
+  });
+  return h + (aberto ? '</div>' : '');
+}
+function cabeca(n, tt, s){
+  return '<p class="num">0' + n + '</p><h2>' + esc(tt) + '</h2><p class="sub">' + esc(s) + '</p>';
+}
+
+// ----- estimativa de perda (só referência) -----
+const MEIO = {
+  tempo: {'Menos de 1 hora':0.5,'1 a 2 horas':1.5,'3 a 4 horas':3.5,'Quase o dia todo':6},
+  para_atend: {'Sempre':1,'Às vezes':0.5,'Quase nunca':0}
+};
+const DIAS = {'Segunda a sexta':5,'Segunda a sábado':6,'Todos os dias':7,'Só sábado e domingo':2,'Sem dia fixo':0};
+const DIAS_SEMANA = {'1 ou 2':1.5,'3 ou 4':3.5,'5':5,'6':6,'7':7};
+const HORA_COM = 'Horário comercial (8h às 18h)';
+const HORAS_DIA = {'Até 4':3,'5 a 6':5.5,'7 a 8':7.5,'9 a 10':9.5,'Mais de 10':11};
+function minutos(x){ const m = /^(\d{1,2}):(\d{2})/.exec(String(x || '')); return m ? (+m[1]) * 60 + (+m[2]) : null; }
+function horasDia(){
+  if (r.horario === HORA_COM) return 10;
+  if (r.horario === 'Não tenho horário fixo') return HORAS_DIA[r.horas_dia] || null;
+  if (r.horario === 'Outro horário') {
+    const a = minutos(r.abre), f = minutos(r.fecha);
+    if (a === null || f === null || a === f) return null;
+    return ((f - a + 1440) % 1440) / 60;
+  }
+  return null;
+}
+function diasSemana(){
+  if (r.dias === 'Sem dia fixo') return DIAS_SEMANA[r.dias_semana] || null;
+  return DIAS[r.dias] || null;
+}
+function horasMes(){ const h = horasDia(), d = diasSemana(); return h && d ? Math.round(h * d * 4.33) : 0; }
+function perdaMes(){
+  const c = cfg();
+  if (!c) return 0;
+  const de = (tab, id) => (tab && r[id] in tab) ? tab[r[id]] : null;
+  const v = de(c.valor, 'valor');
+  if (!v) return 0;
+  let total = 0;
+  const f = de(c.perd, 'faltas');
+  if (f) total += f * 4 * v * c.fator;
+  let h = de(MEIO.tempo, 'tempo');
+  const k = de(MEIO.para_atend, 'para_atend'), cl = de(c.clientes, 'clientes_mes');
+  if (h && k) {
+    const hd = horasDia(), ds = diasSemana(), hm = horasMes();
+    if (hd) h = Math.min(h, hd);
+    const diasMes = ds ? ds * 4.33 : 22;
+    // valor de uma hora de trabalho: o que entra por mês dividido pelas horas trabalhadas; sem isso, a referência do ramo
+    const hora = cl && hm ? cl * v / hm : c.hora(v);
+    let w = h * diasMes * hora * k;
+    if (cl) w = Math.min(w, 0.3 * cl * v);
+    total += w;
+  }
+  return Math.round(total / 100) * 100;
+}
+function avisoInvest(){
+  const p = perdaMes();
+  if (p < 100) return '';
+  return '<div class="perda aviso"><p class="linha">Valor estimado que você deixa de ganhar hoje com esse gargalo no seu dia a dia: <b class="verm">R$ ' + p.toLocaleString('pt-BR') + ' por mês</b></p><p class="hint">É uma estimativa feita com as suas respostas' + (horasMes() ? ', contando cerca de ' + horasMes() + ' horas de trabalho por mês' : '') + '.</p></div>';
+}
+
+// ----- telas -----
+const DIA_SUB = {
+  'Oficina mecânica':'Como funcionam os serviços e o caixa hoje.',
+  'Escritório de advocacia':'Como funcionam os prazos, o atendimento e os honorários hoje.',
+  'Loja e comércio':'Como funcionam as vendas, o estoque e o caixa hoje.'
+};
+const TELAS = [
+  () => cabeca(1, 'Sobre o seu negócio', 'Começa pelo ramo: as próximas perguntas mudam conforme o seu negócio.') + render(Q1()),
+  () => {
+    const c = cfg();
+    return cabeca(2, 'O que você quer que fique pronto', 'Marca o que você quer pronto: ' + c.agendaT.toLowerCase() + ', rede social, Google, foto e vídeo, site ou sistema.') +
+      PRONTO().map(g => varias(g, g.id === 'g_site' ? render(JA_TEM()) : '')).join('');
+  },
+  () => cabeca(3, 'Conteúdo e foto', 'Onde o seu negócio aparece, o que trava na hora de postar e como estão as fotos.') + render(Q3()),
+  () => cabeca(4, 'O dia a dia', DIA_SUB[r.ramo] || 'Como funciona o atendimento e o caixa hoje.') + render(GESTAO()),
+  () => cabeca(5, 'O seu espaço', 'TV, internet, dias e horário, o movimento do seu negócio e o que resolver primeiro. No fim, como você quer seguir.') + render(Q5())
+];
+
+const $ = id => document.getElementById(id);
+const tela = $('tela');
+
+function erro(msg){ $('erromsg').textContent = msg; $('erro').classList.add('on'); }
+function semErro(){ $('erro').classList.remove('on'); }
+$('fecha').addEventListener('click', semErro);
+
+function desenhar(){
+  const p = d.passo;
+  podar();
+  $('tag').textContent = (cfg() ? r.ramo + (sub() ? ' · ' + sub() : '') : 'Mapa da rotina');
+  $('nav').innerHTML = ETAPAS.map((x, i) => '<li class="' + (i === p ? 'on' : '') + '">0' + (i + 1) + ' ' + esc(x) + '</li>').join('');
+  if (p === 'ok') {
+    $('bar').hidden = true; $('foot').hidden = true;
+    tela.innerHTML = '<div class="ok"><h2>Pronto.</h2><p class="sub">Recebi as suas respostas. Obrigado pelo seu tempo.</p></div>';
+    return;
+  }
+  if (p < 0) {
+    $('bar').hidden = true; $('foot').hidden = true;
+    tela.innerHTML = '<h2 style="font-size:42px;font-style:italic">Me conta o que você quer pronto.</h2>' +
+      '<p class="sub" style="font-size:16px;margin-top:14px">Leva uns quatro minutos.</p>' +
+      '<p style="margin-top:28px"><button type="button" class="go" id="comecar">Começar ' + seta + '</button></p>';
+    return;
+  }
+  $('bar').hidden = false; $('foot').hidden = false;
+  $('barfill').style.width = ((p + 1) / 5 * 100) + '%';
+  tela.innerHTML = TELAS[p]();
+  $('seguir').innerHTML = p === 4 ? 'Enviar' : 'Continuar ' + seta;
+  $('seguir').disabled = false;
+}
+function redesenhar(){ const y = window.scrollY; desenhar(); window.scrollTo(0, y); }
+
+function ir(p){
+  const c = cfg();
+  if (p === 4 && c && r.tem_sistema === 'Sim' && r._pre_agenda !== c.sistemaOp) {
+    const l = lista('agenda').slice();
+    if (!l.includes(c.sistemaOp)) l.push(c.sistemaOp);
+    r.agenda = l; r._pre_agenda = c.sistemaOp;
+  }
+  d.passo = p; salvar(); semErro(); desenhar(); window.scrollTo(0, 0);
+}
+
+tela.addEventListener('click', ev => {
+  const b = ev.target.closest('button');
+  if (!b) return;
+  if (b.id === 'comecar') return ir(0);
+  if (b.dataset.uma) {
+    const id = b.dataset.uma, v = b.dataset.v;
+    r[id] = r[id] === v ? '' : v;
+    b.parentElement.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-checked', r[id] === c.dataset.v));
+    salvar();
+    if (['ramo','subtipo','tem_site','tem_sistema','dias','horario'].includes(id)) { if (id === 'ramo') r._pre_agenda = ''; redesenhar(); salvar(); semErro(); }
+    if (['valor','faltas','tempo','clientes_mes','para_atend','dias_semana','horas_dia'].includes(id) && $('aviso_inv')) $('aviso_inv').innerHTML = avisoInvest();
+    return;
+  }
+  if (b.dataset.ordem) {
+    const id = b.dataset.ordem, v = b.dataset.v, max = +b.dataset.max || 3;
+    const l = lista(id).slice();
+    const i = l.indexOf(v);
+    if (i >= 0) l.splice(i, 1); else if (l.length < max) l.push(v); else return;
+    r[id] = l;
+    b.parentElement.querySelectorAll('.chip').forEach(c => { c.setAttribute('aria-pressed', l.includes(c.dataset.v)); c.innerHTML = chipOrdem(id, c.dataset.v); });
+    return salvar();
+  }
+  if (b.dataset.varias) {
+    const id = b.dataset.varias, v = b.dataset.v;
+    const l = lista(id).slice();
+    const i = l.indexOf(v);
+    if (i >= 0) l.splice(i, 1); else l.push(v);
+    r[id] = l;
+    b.setAttribute('aria-pressed', i < 0);
+    return salvar();
+  }
+});
+tela.addEventListener('input', ev => {
+  const id = ev.target.dataset && ev.target.dataset.txt;
+  if (id) { r[id] = ev.target.value; salvar(); if ((id === 'abre' || id === 'fecha') && $('aviso_inv')) $('aviso_inv').innerHTML = avisoInvest(); }
+});
+
+$('voltar').addEventListener('click', () => ir(d.passo - 1));
+$('seguir').addEventListener('click', () => {
+  if (d.passo === 0) {
+    if (!cfg()) { erro('Escolhe o ramo do seu negócio pra gente seguir.'); return; }
+    if (precisaSub() && !sub()) { erro('Escolhe o tipo do seu negócio pra gente seguir.'); return; }
+    const falta = ['nome','whats','clinica'].find(k => !t(k));
+    if (falta) {
+      erro('Preenche seu nome, contato e o nome do seu negócio pra gente seguir.');
+      const f = $('f_' + falta); if (f) f.focus();
+      return;
+    }
+  }
+  if (d.passo < 4) return ir(d.passo + 1);
+  enviar();
+});
+
+// ----- linha da planilha -----
+function juntar(id){ return lista(id).join(SEP); }
+function resumo(qs){
+  return qs.map(q => {
+    const v = q.tipo === 'varias' ? juntar(q.id) : t(q.id);
+    return v ? q.t.replace(' (opcional)', '').replace(/\?$/, '') + ': ' + v : '';
+  }).filter(Boolean).join('; ');
+}
+function quando(){
+  try {
+    return new Intl.DateTimeFormat('pt-BR', {timeZone:'America/Sao_Paulo', day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'}).format(new Date());
+  } catch (e) { return ''; }
+}
+function rotulo(prefixo, v){ return v && prefixo ? prefixo + ': ' + v : v; }
+function linha(){
+  podar();
+  const c = cfg() || {};
+  const p = perdaMes();
+  return {
+    'Quando': quando(),
+    'Nome': t('nome'),
+    'Contato': t('whats'),
+    'Ramo': t('ramo'),
+    'Subtipo': sub(),
+    'Clínica ou salão': t('clinica'),
+    'Nome do negócio': t('clinica'),
+    'Cidade': t('cidade'),
+    'Tempo de negócio': t('tempo_neg'),
+    'Instagram': t('insta'),
+    'Tipo de negócio': [t('ramo'), sub()].filter(Boolean).join(': '),
+    'O que oferece': juntar('oferece'),
+    'Quer pronto (etapa 2)': PRONTO().flatMap(g => lista(g.id)).join(SEP),
+    'Já tem site': r.tem_site === 'Sim' ? ['Sim', t('site_nome')].filter(Boolean).join(': ') : t('tem_site'),
+    'Site: detalhes': r.tem_site === 'Sim' ? resumo(SITE_Q()) : '',
+    'Sistema de agenda atual': r.tem_sistema === 'Sim' ? ['Sim', t('sistema_nome')].filter(Boolean).join(': ') : t('tem_sistema'),
+    'Sistema: detalhes': r.tem_sistema === 'Sim' ? resumo(SIST_Q) : '',
+    'Redes': juntar('redes'),
+    'Quem publica hoje': t('posta'),
+    'O que trava para publicar': juntar('trava'),
+    'Conteúdo com gancho': t('gancho'),
+    'Fotos hoje': t('fotos'),
+    'Dia a dia': resumo(GESTAO()),
+    'TV no espaço': t('tv'),
+    'Internet': t('internet'),
+    'O que tem no espaço': juntar('equip'),
+    'Uso de IA': t('ia'),
+    'Dias de atendimento': r.dias === 'Sem dia fixo' && t('dias_semana') ? 'Sem dia fixo, ' + t('dias_semana') + ' dias por semana' : t('dias'),
+    'Horário de atendimento': r.horario === 'Outro horário' ? (t('abre') && t('fecha') ? t('abre') + ' às ' + t('fecha') : 'Outro horário') : r.horario === 'Não tenho horário fixo' && t('horas_dia') ? 'Sem horário fixo, ' + t('horas_dia') + ' horas por dia' : t('horario'),
+    'Horas de trabalho por mês': horasMes() ? String(horasMes()) : '',
+    'Clientes por mês': t('clientes_mes'),
+    'Valor médio do atendimento': t('valor'),
+    'Faltas por semana': rotulo(c.perdRotulo, t('faltas')),
+    'Tempo no WhatsApp por dia': t('tempo'),
+    'Para o atendimento para responder WhatsApp': t('para_atend'),
+    'Como organiza a agenda': rotulo(c.orgRotulo, juntar('agenda')),
+    'Prioridades do mês': lista('prioridade').map((v, i) => (i + 1) + 'ª: ' + v).join(' | '),
+    'Investimento por mês': t('investe'),
+    'Estimativa de perda por mês': p >= 100 ? 'R$ ' + p.toLocaleString('pt-BR') : '',
+    'Tudo de uma vez ou por etapas': t('agora')
+  };
+}
+
+function enviar(){
+  const bt = $('seguir');
+  bt.disabled = true; bt.textContent = 'Enviando...';
+  semErro();
+  const falhou = msg => { bt.disabled = false; bt.textContent = 'Enviar'; erro(msg + ' Suas respostas continuam salvas aqui. Tenta enviar de novo.'); };
+  const URL_PLANILHA = 'https://script.google.com/macros/s/AKfycbwy_b3v4gEm5wuvsJtNOAW4iV-q7v2TcluRZezwwrnM3gWyWQ80OtejmJ9EOc_d5mTl/exec';
+  fetch(URL_PLANILHA, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(linha()), redirect:'follow'})
+    .then(resp => resp.text().then(txt => {
+      let res = null;
+      try { res = JSON.parse(txt); } catch (e) {}
+      if (res && res.ok) {
+        d = {passo:'ok', r:{}};
+        try { localStorage.removeItem(CHAVE); } catch (e) {}
+        desenhar(); window.scrollTo(0, 0);
+      } else if (res) {
+        falhou('Erro da planilha: ' + (res.erro || 'resposta sem ok') + '.');
+      } else {
+        falhou('Erro ' + resp.status + ' ao falar com a planilha.');
+      }
+    }))
+    .catch(e => falhou('Sem conexão com a planilha (' + ((e && e.message) || e) + ').'));
+}
+
+if (d.passo === 'ok') d.passo = -1;
+desenhar();
+}
+</script>
+</body>
+</html>
